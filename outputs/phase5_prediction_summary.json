@@ -1,0 +1,393 @@
+{
+  "phase": "Phase 5: Final Model Refit, Prediction Generation & Official Scoring",
+  "prediction_timestamp_utc": "2026-12-17T17:44:56.043814+00:00",
+  "random_seed": 42,
+  "training_dataset": {
+    "path": "data/train-test.csv",
+    "rows": 48000,
+    "date_range": "2025-01-01 to 2025-10-31"
+  },
+  "models": {
+    "path_b_validation": {
+      "model_name": "oof_weighted_ensemble",
+      "model_architecture": "WeightedUSDEnsemble (0.65 * GradientBoostedTreesRegressor[Huber, depth=4] + 0.35 * RidgeRegressionBaseline[alpha=100.0])",
+      "feature_set": "full",
+      "n_features": 57,
+      "target_formulation": "ensemble_usd",
+      "model_config": {
+        "components": [
+          {
+            "candidate_id": "gbdt_huber_d4_120",
+            "family": "gbdt",
+            "target_formulation": "direct",
+            "params": {
+              "n_estimators": 120,
+              "learning_rate": 0.07,
+              "max_depth": 4,
+              "min_samples_leaf": 20,
+              "reg_lambda": 10.0,
+              "subsample": 0.85,
+              "colsample_bytree": 0.75,
+              "n_bins": 128,
+              "loss": "huber",
+              "random_state": 42
+            },
+            "weight": 0.65
+          },
+          {
+            "candidate_id": "rf_phase3_baseline",
+            "family": "random_forest",
+            "target_formulation": "log1p",
+            "params": {
+              "n_estimators": 30,
+              "max_depth": 10,
+              "min_samples_leaf": 10,
+              "max_features_ratio": 0.34,
+              "n_bins": 64,
+              "random_state": 42
+            },
+            "weight": 0.0
+          },
+          {
+            "candidate_id": "ridge_alpha_100",
+            "family": "ridge",
+            "target_formulation": "direct",
+            "params": {
+              "alpha": 100.0
+            },
+            "weight": 0.35
+          }
+        ],
+        "accepted_on_cv": true
+      },
+      "artifact_pkl": "models/full_final_model.pkl",
+      "artifact_meta": "models/full_final_model.meta.json",
+      "refit_seconds": 22.498348900000565,
+      "predict_seconds": 0.40721750000375323
+    },
+    "path_a_december": {
+      "model_name": "gbdt_huber_d6_120",
+      "model_architecture": "GradientBoostedTreesRegressor (pure-NumPy histogram GBDT, Huber loss)",
+      "feature_set": "universal",
+      "n_features": 52,
+      "target_formulation": "direct",
+      "model_config": {
+        "n_estimators": 120,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 20,
+        "reg_lambda": 15.0,
+        "subsample": 0.8,
+        "colsample_bytree": 0.65,
+        "n_bins": 128,
+        "loss": "huber",
+        "random_state": 42
+      },
+      "artifact_pkl": "models/universal_final_model.pkl",
+      "artifact_meta": "models/universal_final_model.meta.json",
+      "refit_seconds": 32.710840700005065,
+      "predict_seconds": 0.056208499998319894
+    }
+  },
+  "outputs": {
+    "validation_predictions": {
+      "path": "validation_predictions.csv",
+      "rows": 12000,
+      "columns": [
+        "load_id",
+        "predicted_rate"
+      ],
+      "exact_load_id_order_match": true,
+      "finite_all": true,
+      "strictly_positive_all": true,
+      "raw_non_positive_count": 0,
+      "distribution": {
+        "count": 12000,
+        "min": 282.0155450449507,
+        "p05": 652.9259458300767,
+        "p25": 1328.3087600599915,
+        "median": 2106.3378036818485,
+        "mean": 2424.067121142517,
+        "p75": 3466.4269705092383,
+        "p95": 5023.514365896107,
+        "max": 6255.224100985429,
+        "std": 1364.127122689858
+      },
+      "distribution_by_equipment": {
+        "Dry Van": {
+          "count": 6780,
+          "min": 282.0155450449507,
+          "p05": 610.4277518428623,
+          "p25": 1270.7417185520517,
+          "median": 2069.300580553781,
+          "mean": 2380.9691666098925,
+          "p75": 3426.2294813870058,
+          "p95": 4978.227917989496,
+          "max": 6210.497449406346,
+          "std": 1363.9971186284542
+        },
+        "Flatbed": {
+          "count": 2169,
+          "min": 376.91155655461216,
+          "p05": 714.7569717004892,
+          "p25": 1330.4177083723057,
+          "median": 2120.8193686880827,
+          "mean": 2440.5039380757994,
+          "p75": 3512.817930895595,
+          "p95": 5028.380798346601,
+          "max": 6240.79429831742,
+          "std": 1357.6417371620516
+        },
+        "Reefer": {
+          "count": 3051,
+          "min": 415.3606005976141,
+          "p05": 714.5645214340143,
+          "p25": 1446.6443060712018,
+          "median": 2172.625087449276,
+          "mean": 2508.1551826970585,
+          "p75": 3553.9186760843054,
+          "p95": 5114.664539956426,
+          "max": 6255.224100985429,
+          "std": 1365.2854204001787
+        }
+      },
+      "unseen_pickup_rows": 725,
+      "unseen_delivery_rows": 722,
+      "unseen_lane_rows": 1461
+    },
+    "december_predictions": {
+      "path": "december_predictions.csv",
+      "rows": 31,
+      "columns": [
+        "pickup",
+        "delivery",
+        "distance",
+        "equipment",
+        "weight",
+        "date",
+        "predicted_rate"
+      ],
+      "date_range": "2025-12-01 to 2025-12-31",
+      "finite_all": true,
+      "strictly_positive_all": true,
+      "raw_non_positive_count": 0,
+      "market_features_fabricated": false,
+      "coords_from_lookup_rows": 31,
+      "coords_missing_rows": 0,
+      "distribution": {
+        "count": 31,
+        "min": 902.8241391745769,
+        "p05": 903.051275466184,
+        "p25": 908.3199137986535,
+        "median": 908.5785391487224,
+        "mean": 909.372183466006,
+        "p75": 912.1469615121198,
+        "p95": 912.2071507952874,
+        "max": 912.2071507952874,
+        "std": 2.757054833469721
+      },
+      "weekday_mean_usd": 909.0171707682675,
+      "weekend_mean_usd": 910.3928449720049,
+      "historical_lane_reference_jan_oct": {
+        "count": 21,
+        "min": 757.93,
+        "p05": 768.22,
+        "p25": 791.25,
+        "median": 807.89,
+        "mean": 823.3142857142857,
+        "p75": 849.17,
+        "p95": 896.63,
+        "max": 934.37,
+        "std": 46.15169688878498
+      },
+      "daily_predictions": [
+        {
+          "date": "2025-12-01",
+          "day_of_week": 0,
+          "is_weekend": false,
+          "predicted_rate": 908.1816670149196
+        },
+        {
+          "date": "2025-12-02",
+          "day_of_week": 1,
+          "is_weekend": false,
+          "predicted_rate": 908.0612884485846
+        },
+        {
+          "date": "2025-12-03",
+          "day_of_week": 2,
+          "is_weekend": false,
+          "predicted_rate": 908.4581605823873
+        },
+        {
+          "date": "2025-12-04",
+          "day_of_week": 3,
+          "is_weekend": false,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-05",
+          "day_of_week": 4,
+          "is_weekend": false,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-06",
+          "day_of_week": 5,
+          "is_weekend": true,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-07",
+          "day_of_week": 6,
+          "is_weekend": true,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-08",
+          "day_of_week": 0,
+          "is_weekend": false,
+          "predicted_rate": 908.1816670149196
+        },
+        {
+          "date": "2025-12-09",
+          "day_of_week": 1,
+          "is_weekend": false,
+          "predicted_rate": 908.0612884485846
+        },
+        {
+          "date": "2025-12-10",
+          "day_of_week": 2,
+          "is_weekend": false,
+          "predicted_rate": 908.4581605823873
+        },
+        {
+          "date": "2025-12-11",
+          "day_of_week": 3,
+          "is_weekend": false,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-12",
+          "day_of_week": 4,
+          "is_weekend": false,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-13",
+          "day_of_week": 5,
+          "is_weekend": true,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-14",
+          "day_of_week": 6,
+          "is_weekend": true,
+          "predicted_rate": 908.5785391487224
+        },
+        {
+          "date": "2025-12-15",
+          "day_of_week": 0,
+          "is_weekend": false,
+          "predicted_rate": 908.1816670149196
+        },
+        {
+          "date": "2025-12-16",
+          "day_of_week": 1,
+          "is_weekend": false,
+          "predicted_rate": 910.0678554659308
+        },
+        {
+          "date": "2025-12-17",
+          "day_of_week": 2,
+          "is_weekend": false,
+          "predicted_rate": 912.0867722289523
+        },
+        {
+          "date": "2025-12-18",
+          "day_of_week": 3,
+          "is_weekend": false,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-19",
+          "day_of_week": 4,
+          "is_weekend": false,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-20",
+          "day_of_week": 5,
+          "is_weekend": true,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-21",
+          "day_of_week": 6,
+          "is_weekend": true,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-22",
+          "day_of_week": 0,
+          "is_weekend": false,
+          "predicted_rate": 911.8102786614846
+        },
+        {
+          "date": "2025-12-23",
+          "day_of_week": 1,
+          "is_weekend": false,
+          "predicted_rate": 911.6899000951496
+        },
+        {
+          "date": "2025-12-24",
+          "day_of_week": 2,
+          "is_weekend": false,
+          "predicted_rate": 912.0867722289523
+        },
+        {
+          "date": "2025-12-25",
+          "day_of_week": 3,
+          "is_weekend": false,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-26",
+          "day_of_week": 4,
+          "is_weekend": false,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-27",
+          "day_of_week": 5,
+          "is_weekend": true,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-28",
+          "day_of_week": 6,
+          "is_weekend": true,
+          "predicted_rate": 912.2071507952874
+        },
+        {
+          "date": "2025-12-29",
+          "day_of_week": 0,
+          "is_weekend": false,
+          "predicted_rate": 902.9445177409119
+        },
+        {
+          "date": "2025-12-30",
+          "day_of_week": 1,
+          "is_weekend": false,
+          "predicted_rate": 902.8241391745769
+        },
+        {
+          "date": "2025-12-31",
+          "day_of_week": 2,
+          "is_weekend": false,
+          "predicted_rate": 903.1580331914561
+        }
+      ]
+    }
+  }
+}

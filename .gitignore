@@ -1,0 +1,47 @@
+# Original assessment datasets and prompt PDF (excluded from public repository)
+data/
+Freight_Rate_ML_Assessment.pdf
+freight-rate-ml-assessment-1-.pdf
+
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary, log, and OS files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE / editor state
+.vscode/
+.idea/
+
+# Secrets, credentials, and environment variables
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*secret*
+*credential*
+
+# Intermediate pre-refit model checkpoints (final Phase 5 models remain tracked)
+models/full_best_model.pkl
+models/full_best_model.meta.json
+models/universal_best_model.pkl
+models/universal_best_model.meta.json
+models/universal_phase3_fallback.pkl
+models/universal_phase3_fallback.meta.json
